@@ -222,15 +222,14 @@ def sheet_collector(pdf):
     s.rect(*P(0, 0), D.FRAME_W * S, D.FRAME_H * S, lw=BOLD)
     s.rect(*P(20, 20), (D.FRAME_W - 40) * S, (D.FRAME_H - 40) * S, lw=THIN)
     s.rect(*P(50, 40), D.APERTURE * S, D.APERTURE * S, lw=THIN, ls=(0, (4, 2)))
-    y_tube0 = 40
     for i in range(D.N_TUBES):
         x = tube_x(i)
-        s.rect(*P(x - D.TUBE_OD / 2, y_tube0), D.TUBE_OD * S, (D.TUBE_ACTIVE + 40) * S, lw=MED, fill=FILL)
-        s.line(*P(x, y_tube0 + 1040), *P(x, 1090 - D.HEADER_OD / 2), lw=0.6)
-    hy = 1090
-    s.rect(*P(60, hy - D.HEADER_OD / 2), (D.FRAME_W - 120) * S, D.HEADER_OD * S, lw=MED, fill="white")
-    s.line(*P(0, hy), *P(60, hy), lw=1.2, color="#1f6f4a")
-    s.line(*P(D.FRAME_W - 60, hy), *P(D.FRAME_W, hy), lw=0.9, color="#3c5a7a")
+        s.rect(*P(x - D.TUBE_OD / 2, D.TUBE_Y0), D.TUBE_OD * S, D.TUBE_LEN * S, lw=MED, fill=FILL)
+        s.line(*P(x, D.TUBE_Y1), *P(x, D.HEADER_Y - D.HEADER_OD / 2), lw=0.6)
+    hy = D.HEADER_Y
+    s.rect(*P(D.HEADER_X0, hy - D.HEADER_OD / 2), D.HEADER_LEN * S, D.HEADER_OD * S, lw=MED, fill="white")
+    s.line(*P(-50, hy), *P(D.HEADER_X0, hy), lw=1.2, color="#1f6f4a")
+    s.line(*P(D.HEADER_X0 + D.HEADER_LEN, hy), *P(D.FRAME_W + 50, hy), lw=0.9, color="#3c5a7a")
     s.text(P(0, hy)[0] - 1, P(0, hy)[1] + 2.5, "밤 증기 입구 1\" ← V1", size=4.6, ha="right", color="#1f6f4a")
     s.text(P(D.FRAME_W, hy)[0] + 1, P(0, hy)[1] + 2.5, "→ 낮 증기 출구 3/4\"", size=4.6, color="#3c5a7a")
     s.text(P(D.FRAME_W, hy)[0] + 1, P(0, hy)[1] - 2.5, "RV1·PG 분기", size=4.6, color="#3c5a7a")
@@ -246,7 +245,9 @@ def sheet_collector(pdf):
     s.dim_h(P(tube_x(0), 0)[0], P(tube_x(1), 0)[0], P(0, 1180)[1], P(0, 1120)[1], f"{D.TUBE_PITCH:.0f}")
     s.leader(*P(tube_x(9), 700), P(1180, 800)[0], P(0, 800)[1], f"흡착관 × {D.N_TUBES} (SI-100-110)")
     s.leader(*P(500, hy), P(1180, 1010)[0], P(0, 1010)[1], f"헤더 SUS304 Ø{D.HEADER_OD}×{D.HEADER_T}")
-    s.leader(*P(tube_x(4), 1065), P(1180, 940)[0], P(0, 940)[1], "증기 스텁 Ø12.7×0.9 × 18")
+    s.leader(*P(tube_x(4), D.TUBE_Y1 + 12), P(1180, 940)[0], P(0, 940)[1], f"증기 스텁 Ø12.7×0.9 L{D.STUB_LEN} × 18")
+    s.dim_v(P(0, D.TUBE_Y0)[1], P(0, D.TUBE_Y1)[1], P(-50, 0)[0], P(tube_x(0) - D.TUBE_OD / 2, 0)[0], f"관 {D.TUBE_LEN:.0f}")
+    s.text(P(D.FRAME_W + 55, 0)[0], P(0, hy)[1] - 6, f"헤더 중심 {hy:.1f}", size=4.6)
 
     # ── 단면 A-A 1:2 (부분)
     S2, QX, QY = 0.5, 160.0, 172.0
@@ -308,7 +309,7 @@ def sheet_collector(pdf):
     s.table(14, 112, [62, 34, 34, 70], [
         ["항목", "기준", "공차", "관리 이유"],
         ["흡착관 중심 간격", f"{D.TUBE_PITCH:.0f}", "±1.0", "유리 그림자·헤더 스텁 정렬"],
-        ["헤더 기울기 (출구 쪽 아래)", "1:100", "최소", "응축액 고임 방지"],
+        ["헤더 중심 높이 (프레임 아래 기준)", f"{D.HEADER_Y:.1f}", "±1.0", "스텁 길이 28.5 확보 (Rev A1)"],
         ["유리–흡착관 공기층", "20", "±3", "대류 손실 (U ≤ 3.5 W/m²K)"],
         ["댐퍼 누설 (닫힘)", "≤ 0.5 m³/h", "—", "낮 집열 효율"],
         ["댐퍼 과열 개방", "105 °C", "±3 °C", "메탄올 분해 방지 (> 120 °C)"],
@@ -681,7 +682,7 @@ def sheet_process(pdf):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / "SI-100_drawingset_RevA.pdf"
+    path = OUT / "SI-100_drawingset_RevA1.pdf"
     with PdfPages(path) as pdf:
         sheet_ga(pdf)
         sheet_collector(pdf)

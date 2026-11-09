@@ -45,6 +45,17 @@ APERTURE = 1000.0
 FRAME_W, FRAME_H, FRAME_D = 1100.0, 1150.0, 170.0
 TILT_DEG = 30.0
 HEADER_OD, HEADER_T = 42.4, 1.5
+# 집열기 안 배치 (프레임 왼쪽 아래 바깥 모서리 기준, mm) — Rev A1: 헤더·흡착관 겹침 수정
+TUBE_LEN = TUBE_ACTIVE + 2 * 18.5 + 2 * CAP_T          # 1 040
+TUBE_Y0 = 20.0                                          # 흡착관 하단
+TUBE_Y1 = TUBE_Y0 + TUBE_LEN                            # 1 060 (상단 끝판 바깥면)
+STUB_GAP = 25.0                                         # 끝판–헤더 사이 노출 길이
+HEADER_Y = TUBE_Y1 + STUB_GAP + HEADER_OD / 2           # 1 106.2
+STUB_LEN = CAP_T + STUB_GAP + 2.0                       # 끝판 관통 + 노출 + 헤더 소켓 2.0 = 28.5
+HEADER_X0, HEADER_LEN = 30.0, 1040.0                    # 헤더 왼쪽 끝 x, 길이
+PORT_LEN = 80.0                                         # 헤더 양끝 포트관 길이 (프레임 관통)
+FRAME_T = 2.0                                           # 프레임 측판 두께
+TUBE_DEPTH = 76.0 + TUBE_OD / 2                         # 뒷면에서 흡착관 중심까지 깊이
 
 # ── 사이클 결과 ───────────────────────────────────────────────
 X_MAX = uptake(T_ADS, psat_kpa(T_EVAP))

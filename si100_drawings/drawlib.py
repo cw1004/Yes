@@ -18,8 +18,8 @@ W, H = 420.0, 297.0
 INK = "#1d2430"
 THIN, MED, BOLD = 0.25, 0.5, 0.9
 FILL = "#eef1f5"
-DATE = "2026-11-06"
-REV = "A"
+DATE = "2026-11-09"
+REV = "A1"
 
 
 class Sheet:
@@ -96,6 +96,37 @@ class Sheet:
             self.circle(x_tip, y_tip, 0.45, lw=THIN, fill=INK)
         self.circle(x, y, 3.2, lw=MED, fill="white")
         self.text(x, y, str(n), size=5.5, ha="center", weight="bold")
+
+    def weld(self, x_tip, y_tip, x_ref, y_ref, kind="fillet", size="", tail="141", all_round=False,
+             other_side=False, length=26.0, flush=False):
+        """ISO 2553 방식 용접 기호. kind: fillet / square / plug / v / braze."""
+        self.arrow(x_ref, y_ref, x_tip, y_tip, lw=THIN, head=2.2)
+        self.line(x_ref, y_ref, x_ref + length, y_ref, lw=MED)
+        if all_round:
+            self.circle(x_ref, y_ref, 1.3, lw=MED)
+        sx, sg = x_ref + 9.0, (1 if other_side else -1)
+        h = 3.0 * sg
+        if kind == "fillet":
+            self.poly([(sx, y_ref), (sx, y_ref + h), (sx + 3.0, y_ref)], lw=MED)
+        elif kind == "square":
+            self.line(sx, y_ref, sx, y_ref + h, lw=MED)
+            self.line(sx + 1.6, y_ref, sx + 1.6, y_ref + h, lw=MED)
+        elif kind == "plug":
+            self.rect(sx, y_ref if sg > 0 else y_ref - 2.4, 3.6, 2.4, lw=MED)
+        elif kind == "v":
+            self.line(sx, y_ref + h, sx + 1.6, y_ref, lw=MED)
+            self.line(sx + 3.2, y_ref + h, sx + 1.6, y_ref, lw=MED)
+        elif kind == "braze":
+            self.poly([(sx, y_ref), (sx + 1.6, y_ref + h), (sx + 3.2, y_ref)], lw=MED, fill="#ddd")
+        if flush:
+            self.line(sx - 0.5, y_ref + h * 1.35, sx + 3.7, y_ref + h * 1.35, lw=MED)
+        if size:
+            self.text(sx - 1.2, y_ref + h * 0.55, size, size=4.6, ha="right")
+        if tail:
+            xe = x_ref + length
+            self.line(xe, y_ref, xe + 2, y_ref + 1.6, lw=THIN)
+            self.line(xe, y_ref, xe + 2, y_ref - 1.6, lw=THIN)
+            self.text(xe + 2.6, y_ref, tail, size=4.6)
 
     def heading(self, x, y, s, sub=None, size=9.0):
         self.text(x, y, s, size=size, ha="center", weight="bold")
