@@ -5,7 +5,7 @@
 
 ```bash
 python -m vc100_drawings.design_b     # Rev B 설계값 요약
-python -m vc100_drawings.make_revb    # → output/vc100/VC100_drawingset_RevB.pdf
+python -m vc100_drawings.make_revb    # → output/vc100/VC100_drawingset_RevB1.pdf
 ```
 
 | 장 | 도번 | 내용 |

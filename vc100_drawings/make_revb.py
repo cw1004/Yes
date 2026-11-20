@@ -17,7 +17,7 @@ from . import design_b as D
 
 OUT = Path("output/vc100")
 TOTAL = 5
-DATE = "2026-11-06"
+DATE = "2026-11-20"
 PROJECT = "INDIA-VC THERMAL HARDWARE · VC-100 Rev B"
 WARN = "Rev B — AI 보조 초안 · 성능은 시뮬레이션(실측 전) · 검토·승인과 VC-500 시험 합격 전 양산 금지"
 CHANGED = "#fff4cc"
@@ -26,7 +26,7 @@ P2 = D.PERF[1]
 
 
 def sheet(n, title, subtitle, dwg, scale):
-    return Sheet(n, TOTAL, title, subtitle, dwg, scale, project=PROJECT, rev="B", date=DATE, warning=WARN)
+    return Sheet(n, TOTAL, title, subtitle, dwg, scale, project=PROJECT, rev="B1", date=DATE, warning=WARN)
 
 
 def tag(s, x, y, text="Rev B"):
@@ -225,12 +225,12 @@ def sheet_fins(pdf):
     for k in range(B.n_fins):
         xc = x0 + k * B.pitch * 1e3
         s.rect(*P(xc - B.t_fin * 1e3 / 2, 2.0), B.t_fin * 1e3 * S, 20 * S, lw=THIN, fill="#b8c2cd")
-    s.rect(*P(32.0, 0), 4.0 * S, 1.0 * S, lw=MED, fill="white")
+    s.rect(*P(30.5, 0), 7.0 * S, 1.6 * S, lw=MED, fill="white")
     s.dim_h(P(0, 0)[0], P(68, 0)[0], P(0, -5)[1], P(0, -0.25)[1], "68", above=False)
     s.dim_h(P(x0, 0)[0], P(x0 + span, 0)[0], P(0, 25)[1], P(0, 22)[1], f"{span:.1f} ({B.n_fins - 1} × {B.pitch * 1e3:.1f})")
     s.dim_v(P(0, 2.0)[1], P(0, 22.0)[1], P(-3, 0)[0], P(0, 2)[0], "20")
     s.dim_v(P(0, 0)[1], P(0, 2.0)[1], P(71, 0)[0], P(68, 0)[0], "2.0", left=False)
-    s.leader(*P(34, 0.5), P(50, -6)[0], P(0, -9)[1], "Ø7 × 1.0 핀치오프 릴리프 (Rev A와 동일 위치)", size=4.7)
+    s.leader(*P(34, 0.5), P(50, -6)[0], P(0, -9)[1], "Ø7 × 1.6 핀치오프 릴리프 (접힌 관 1.0 + 여유 0.5)", size=4.7)
     s.leader(*P(60, -0.12), P(72, -6)[0], P(0, -9)[1], "무전해 Ni-P 5 µm (바닥면만)", size=4.7)
 
     # 상세 8:1
@@ -268,7 +268,7 @@ def sheet_fins(pdf):
         "재질·스카이빙 공법 Rev A 동일. 마감 자유 (강제 대류).",
         ["Al(23 ppm/K)–Cu(17 ppm/K) 팽창 차이로 땜납에 반복 응력 —", "VC-500 T5 열사이클 500회 후 R th 변화 < 5 %."],
         "Config B(VC-202, 무팬)는 Rev A 그대로. 피치 시험은 VC-500 T4.",
-        "릴리프 Ø7은 핀치오프 튜브 접힘 공간 — 땜납 프리폼도 같은 위치 Ø9 구멍.",
+        ["릴리프 Ø7 × 1.6: 접힌 관 1.0 + 여유 0.5 + 스텁 0.1 (3D 간섭 검사로 확인).", "땜납 프리폼은 같은 위치 Ø9 구멍."],
     ], width=160, size=4.9, gap=4.2)
     s.save(pdf)
 
@@ -404,7 +404,7 @@ def sheet_test(pdf):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / "VC100_drawingset_RevB.pdf"
+    path = OUT / "VC100_drawingset_RevB1.pdf"
     with PdfPages(path) as pdf:
         sheet_ga(pdf)
         sheet_wick(pdf)

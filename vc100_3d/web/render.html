@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>VC-100 Rev B 3D</title>
+<style>
+  html, body { margin: 0; background: #f4f5f7; font-family: "WenQuanYi Zen Hei", "Noto Sans KR", sans-serif; }
+  #wrap { position: relative; }
+  .lbl { position: absolute; font-size: 15px; color: #1d2430; background: rgba(255,255,255,.92);
+         border: 1px solid #9aa4b1; border-radius: 4px; padding: 3px 7px; white-space: nowrap; }
+  .lbl b { color: #2c4a66; }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const view = q.get('view') || 'iso';
+const only = q.get('part');
+const W = +(q.get('w') || 1600), H = +(q.get('h') || 1100);
+const wrap = document.getElementById('wrap');
+wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.localClippingEnabled = true;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf4f5f7);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(60, 120, 80);
+const fill = new THREE.DirectionalLight(0xffffff, 1.1);
+fill.position.set(-50, -90, 60);          // 아래면이 검게 죽지 않도록
+scene.add(sun, fill, new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.6));
+
+const LOOK = {
+  base:      { metal: 0.9, rough: 0.32 }, lid: { metal: 0.9, rough: 0.30 }, pinch_off: { metal: 0.9, rough: 0.35 },
+  wick_a:    { metal: 0.35, rough: 0.95 }, wick_b: { metal: 0.35, rough: 0.95 }, wick_c: { metal: 0.35, rough: 0.95 },
+  solder:    { metal: 0.8, rough: 0.45 }, fin_stack: { metal: 0.75, rough: 0.33 },
+};
+// 분해도 z 간격 (모델 mm)
+const EXPLODE = { base: 0, wick_a: 7, wick_b: 14, wick_c: 22, lid: 30, pinch_off: 37, solder: 43, fin_stack: 52 };
+
+const info = await (await fetch('./parts.json')).json();
+const byKey = Object.fromEntries(info.parts.map(p => [p.key, p]));
+const gltf = await new GLTFLoader().loadAsync('./VC-100_RevB.glb');
+
+const root = new THREE.Group();
+root.rotation.x = -Math.PI / 2;           // 모델 z 위 → three y 위
+scene.add(root);
+// 단면: 모델 y = +27 (주입구·핀치오프·기둥 한 줄을 지나는 면), 모델 y ≤ 27 쪽을 남긴다
+const sectioned = view.startsWith('section');
+const clip = sectioned ? [new THREE.Plane(new THREE.Vector3(0, 0, 1), 27.0)] : [];
+const groups = {};
+gltf.scene.traverse(o => {
+  if (!o.isMesh) return;
+  let key = o.name in byKey ? o.name : (o.parent && o.parent.name in byKey ? o.parent.name : null);
+  if (!key || (only && key !== only)) return;
+  const p = byKey[key], c = new THREE.Color(...p.color);
+  o.geometry.deleteAttribute('color');
+  o.geometry = o.geometry.toNonIndexed();   // 면마다 법선 → 모서리 선명
+  o.geometry.computeVertexNormals();
+  const g = new THREE.Group();
+  const front = new THREE.Mesh(o.geometry, new THREE.MeshStandardMaterial({
+    color: c, metalness: view === 'bottom' ? 0.35 : LOOK[key].metal, roughness: LOOK[key].rough, clippingPlanes: clip }));
+  g.add(front);
+  if (sectioned) {   // 잘린 면을 단면 색으로
+    g.add(new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({
+      color: c.clone().multiplyScalar(0.55), side: THREE.BackSide, clippingPlanes: clip })));
+  }
+  if (view === 'exploded') g.position.z = EXPLODE[key];
+  groups[key] = g;
+  root.add(g);
+});
+
+// 카메라 맞춤
+root.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(root);
+const center = box.getCenter(new THREE.Vector3());
+const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
+const fov = 22;
+const camera = new THREE.PerspectiveCamera(fov, W / H, 1, 5000);
+const dir = sectioned ? new THREE.Vector3(0.55, 0.42, -1.0)
+          : view === 'top' ? new THREE.Vector3(0.001, 1, 0.001)
+          : view === 'bottom' ? new THREE.Vector3(0.9, -0.75, 1.0)
+          : new THREE.Vector3(1.0, 0.75, 1.15);
+const dist = radius / Math.sin(THREE.MathUtils.degToRad(fov / 2)) * (only ? 1.05 : 1.0);
+camera.position.copy(center).add(dir.normalize().multiplyScalar(dist));
+camera.lookAt(center);
+if (view === 'section_zoom') {          // 주입구 부근 확대: 모델 (6, 27, 5)
+  const t = new THREE.Vector3(6, 5, -27);
+  camera.position.copy(t).add(new THREE.Vector3(0.45, 0.32, -1.0).normalize().multiplyScalar(62));
+  camera.lookAt(t);
+}
+renderer.render(scene, camera);
+
+// 분해도 부품 이름표
+if (view === 'exploded') {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  wrap.appendChild(svg);
+  const marks = Object.entries(groups).filter(([key]) => key !== 'pinch_off').map(([key, g]) => {
+    const b = new THREE.Box3().setFromObject(g);
+    const a = new THREE.Vector3(b.max.x - 3, b.min.y + Math.min(1.5, (b.max.y - b.min.y) / 2), b.max.z - 3).project(camera);
+    return { key, x: (a.x + 1) / 2 * W, y: (1 - a.y) / 2 * H };
+  }).sort((m, n) => m.y - n.y);
+  let last = -1e9;
+  for (const m of marks) { m.ly = Math.max(m.y, last + 40); last = m.ly; }
+  for (const { key, x, y, ly } of marks) {
+    const lx = W - 330;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    Object.entries({ x1: x, y1: y, x2: lx, y2: ly, stroke: '#4a5568', 'stroke-width': 1.2 })
+      .forEach(([k, v]) => line.setAttribute(k, v));
+    svg.appendChild(line);
+    const d = document.createElement('div');
+    d.className = 'lbl';
+    d.style.left = lx + 'px'; d.style.top = (ly - 13) + 'px';
+    d.innerHTML = `<b>${byKey[key].dwg}</b> ${byKey[key].name}`;
+    wrap.appendChild(d);
+  }
+}
+document.body.dataset.done = '1';
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+{
+ "parts": [
+  {
+   "key": "base",
+   "dwg": "VC-101",
+   "name": "챔버 바닥",
+   "material": "Cu C1100 OFHC",
+   "volume_mm3": 8494.0,
+   "mass_g": 75.94,
+   "z": [
+    -0.0,
+    4.0
+   ],
+   "color": [
+    0.8,
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "key": "wick_a",
+   "dwg": "VC-103 A",
+   "name": "소결 윅 존 A (바닥 0.30)",
+   "material": "Cu 분말 45–75 µm",
+   "volume_mm3": 983.4,
+   "mass_g": 3.97,
+   "z": [
+    1.0,
+    1.3
+   ],
+   "color": [
+    0.93,
+    0.66,
+    0.38
+   ]
+  },
+  {
+   "key": "wick_b",
+   "dwg": "VC-103 B",
+   "name": "소결 윅 존 B (옆벽 0.30)",
+   "material": "Cu 분말 45–75 µm",
+   "volume_mm3": 175.4,
+   "mass_g": 0.71,
+   "z": [
+    1.3,
+    3.8
+   ],
+   "color": [
+    0.93,
+    0.66,
+    0.38
+   ]
+  },
+  {
+   "key": "wick_c",
+   "dwg": "VC-103 C",
+   "name": "소결 윅 존 C (뚜껑 0.20)",
+   "material": "Cu 분말 45–75 µm",
+   "volume_mm3": 611.6,
+   "mass_g": 2.47,
+   "z": [
+    3.8,
+    4.0
+   ],
+   "color": [
+    0.93,
+    0.66,
+    0.38
+   ]
+  },
+  {
+   "key": "lid",
+   "dwg": "VC-102",
+   "name": "챔버 뚜껑",
+   "material": "Cu C1100 OFHC",
+   "volume_mm3": 4620.8,
+   "mass_g": 41.31,
+   "z": [
+    4.0,
+    5.0
+   ],
+   "color": [
+    0.84,
+    0.55,
+    0.34
+   ]
+  },
+  {
+   "key": "pinch_off",
+   "dwg": "VC-205",
+   "name": "핀치오프 관 (접은 상태)",
+   "material": "Cu C1100",
+   "volume_mm3": 15.3,
+   "mass_g": 0.14,
+   "z": [
+    4.7,
+    6.1
+   ],
+   "color": [
+    0.72,
+    0.45,
+    0.28
+   ]
+  },
+  {
+   "key": "solder",
+   "dwg": "VC-207",
+   "name": "땜납 프리폼",
+   "material": "Sn-5Sb",
+   "volume_mm3": 456.0,
+   "mass_g": 3.31,
+   "z": [
+    5.0,
+    5.1
+   ],
+   "color": [
+    0.62,
+    0.64,
+    0.66
+   ]
+  },
+  {
+   "key": "fin_stack",
+   "dwg": "VC-201 B",
+   "name": "핀 스택 (Ni 도금 바닥)",
+   "material": "Al 1100-H14",
+   "volume_mm3": 22242.4,
+   "mass_g": 60.28,
+   "z": [
+    5.1,
+    27.1
+   ],
+   "color": [
+    0.78,
+    0.8,
+    0.83
+   ]
+  }
+ ],
+ "clashes": [],
+ "height": 27.1,
+ "mass_g": 188.1
+}
